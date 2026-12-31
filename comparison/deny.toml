@@ -1,0 +1,49 @@
+# Dependency policy: permissive licenses only, crates.io only, known vulnerabilities refused.
+# The policy of the crate (`../deny.toml`), for the graph of the comparison.
+
+[graph]
+all-features = true
+
+[advisories]
+# Every RustSec advisory fails the check unless it is listed here with a reason.
+ignore = []
+yanked = "deny"
+
+[licenses]
+include-dev = true
+# An allowed license that no crate uses is an error, so that the list only grows on purpose.
+unused-allowed-license = "deny"
+unused-license-exception = "deny"
+allow = [
+    "Apache-2.0",
+    "MIT",
+    # unicode-ident (through the proc-macro crates), required with MIT or Apache-2.0.
+    "Unicode-3.0",
+]
+exceptions = [
+    # The arithmetic of X25519, and the comparisons in constant time that it needs. Under this license, a program that is
+    # given away keeps their notices. Nothing else is taken under it.
+    { crate = "curve25519-dalek", allow = ["BSD-3-Clause"] },
+    { crate = "subtle", allow = ["BSD-3-Clause"] },
+    # rustls and its libraries, one of the two sides of TLS that are measured here. None of them is in the crate that is
+    # given away.
+    { crate = "aws-lc-rs", allow = ["ISC"] },
+    { crate = "aws-lc-sys", allow = ["ISC", "BSD-3-Clause"] },
+    { crate = "rustls-webpki", allow = ["ISC"] },
+    { crate = "untrusted", allow = ["ISC"] },
+]
+confidence-threshold = 0.93
+
+[bans]
+# The shipped graph (dev-dependencies aside, cargo-deny's default) has no duplicate version.
+multiple-versions = "deny"
+wildcards = "deny"
+allow-wildcard-paths = true
+# A macro of curve25519-dalek takes version 2, and one of openssl version 3. Both serve while the comparison compiles, and
+# nothing of them is in a program.
+skip = [{ crate = "syn@2", reason = "a macro of curve25519-dalek, while it compiles" }]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

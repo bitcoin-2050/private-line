@@ -1,0 +1,84 @@
+[package]
+name = "bitcoin2050-private-line-fuzz"
+version = "0.0.0"
+description = "Fuzz targets of bitcoin2050-private-line: `cargo +nightly fuzz run <target>`."
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+# The libFuzzer driver cargo-fuzz uses.
+libfuzzer-sys = "0.4"
+# With its test support: a file of the day read from bytes, and the caller that takes ChaCha20 alone.
+bitcoin2050-private-line = { path = "..", features = ["fast-signatures", "test-support"] }
+# What the call written by hand is made of, `tests/support/by_hand.rs`: the same as the crate.
+bitcoin2050-primitives = "1.0.0"
+bitcoin2050-shrincs = "1.0.0"
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "zeroize"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["zeroize"] }
+curve25519-dalek = { version = "5.1", default-features = false, features = ["precomputed-tables", "zeroize"] }
+getrandom = "0.4"
+ml-kem = { version = "=0.3.8", default-features = false, features = ["alloc", "getrandom", "zeroize"] }
+
+# A workspace of its own: fuzzing builds with nightly and sanitizers.
+[workspace]
+members = ["."]
+
+# The lints of the crate, copied: this workspace cannot inherit them.
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Errors are never swallowed, and external data never panics the process.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+let_underscore_must_use = "deny"
+indexing_slicing = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+min_ident_chars = "warn"
+# A new variant shows every match that must decide what to do with it.
+wildcard_enum_match_arm = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+nonminimal_bool = "warn"
+allow_attributes_without_reason = "warn"
+shadow_unrelated = "warn"
+
+[[bin]]
+name = "stranger_bytes"
+path = "fuzz_targets/stranger_bytes.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "answer_bytes"
+path = "fuzz_targets/answer_bytes.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "line_bytes"
+path = "fuzz_targets/line_bytes.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "key_files"
+path = "fuzz_targets/key_files.rs"
+test = false
+doc = false
+bench = false

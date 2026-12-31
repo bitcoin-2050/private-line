@@ -1,0 +1,88 @@
+[package]
+name = "bitcoin2050-private-line"
+version = "1.0.0"
+description = "An encrypted call between two programs that know each other's keys, made to resist quantum computers."
+authors = ["Mounir R'Quiba"]
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+homepage = "https://bitcoin2050.org"
+repository = "https://github.com/bitcoin-2050/private-line"
+readme = "README.md"
+keywords = ["encryption", "post-quantum", "ml-kem", "network", "authentication"]
+categories = ["cryptography", "network-programming", "authentication"]
+include = ["/src/**", "/examples/**", "/README.md", "/CHANGELOG.md", "/LICENSE", "/NOTICE"]
+
+[dependencies]
+# SHA-256, with the instructions of the processor.
+bitcoin2050-primitives = "1.0.0"
+# The signatures of the two ends: they rest on SHA-256 alone.
+bitcoin2050-shrincs = "1.0.0"
+# Reads that give up in time and lose nothing, on Windows too.
+bitcoin2050-timed-stream = "1.0.0"
+# ML-KEM-768 (FIPS 203). This one version: it is young, and another one is read before it is taken. `alloc` keeps each key in
+# one place of the memory: without it, a key that moves leaves a copy behind.
+ml-kem = { version = "=0.3.8", default-features = false, features = ["alloc", "getrandom", "zeroize"] }
+# X25519 (RFC 7748). The tables make the key of a call twice as fast.
+curve25519-dalek = { version = "5.1", default-features = false, features = ["precomputed-tables", "zeroize"] }
+# The two ciphers. `zeroize`: their keys are wiped when a call ends.
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "zeroize"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["zeroize"] }
+# The random source of the operating system.
+getrandom = "0.4"
+# Wipes our own holders of secrets, and the stack under them.
+zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
+
+[features]
+# Signs 5 to 7 times faster, with the SHA-256 instructions of 64-bit ARM and x86-64 processors, or with AVX2 on an x86-64 one
+# that has none: the processor is asked at run time. A key signs once or twice a day. Off by default, because
+# `bitcoin2050-shrincs` calls them through `unsafe` code.
+fast-signatures = ["bitcoin2050-shrincs/arm-sha2", "bitcoin2050-shrincs/x86-avx2"]
+# For tests, fuzzing and measures only: a caller that asks for one of the two ciphers.
+test-support = []
+
+[dev-dependencies]
+# This crate itself, with its test support.
+bitcoin2050-private-line = { path = ".", features = ["fast-signatures", "test-support"] }
+# Generated messages, cuts and hostile bytes.
+proptest = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Errors are never swallowed, and external data never panics the process.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+let_underscore_must_use = "deny"
+indexing_slicing = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+min_ident_chars = "warn"
+# A new variant shows every match that must decide what to do with it.
+wildcard_enum_match_arm = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+nonminimal_bool = "warn"
+allow_attributes_without_reason = "warn"
+shadow_unrelated = "warn"
+
+[profile.dev]
+# Without it, one signature takes seconds.
+opt-level = 3
+
+[profile.bench]
+lto = "fat"
+codegen-units = 1
+
+# The fuzz targets and the comparison with TLS are workspaces of their own: they need other compilers and libraries.
+[workspace]
+members = ["."]
+exclude = ["fuzz", "comparison"]

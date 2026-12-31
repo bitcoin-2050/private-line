@@ -1,0 +1,42 @@
+# Dependency policy: permissive licenses only, crates.io only, known vulnerabilities refused.
+
+[graph]
+all-features = true
+
+[advisories]
+# Every RustSec advisory fails the check unless it is listed here with a reason.
+ignore = []
+yanked = "deny"
+
+[licenses]
+include-dev = true
+# An allowed license that no crate uses is an error, so that the list only grows on purpose.
+unused-allowed-license = "deny"
+unused-license-exception = "deny"
+allow = [
+    "Apache-2.0",
+    "MIT",
+    # rustix and linux-raw-sys (through tempfile, used by proptest), dual-licensed.
+    "Apache-2.0 WITH LLVM-exception",
+]
+exceptions = [
+    # The arithmetic of X25519, and the comparisons in constant time that it needs. Under this license, a program that is
+    # given away keeps their notices. Nothing else is taken under it.
+    { crate = "curve25519-dalek", allow = ["BSD-3-Clause"] },
+    { crate = "subtle", allow = ["BSD-3-Clause"] },
+    # unicode-ident is required with MIT or Apache-2.0. It serves a macro of curve25519-dalek while the crate compiles, for
+    # x86-64 processors: nothing of it is in the program.
+    { crate = "unicode-ident", allow = ["Unicode-3.0"] },
+]
+confidence-threshold = 0.93
+
+[bans]
+# The shipped graph (dev-dependencies aside, cargo-deny's default) has no duplicate version.
+multiple-versions = "deny"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
