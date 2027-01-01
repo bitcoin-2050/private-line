@@ -1,5 +1,7 @@
 # bitcoin2050-private-line
 
+[![tests](https://github.com/bitcoin-2050/private-line/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bitcoin-2050/private-line/actions/workflows/tests.yml) [![crates.io](https://img.shields.io/crates/v/bitcoin2050-private-line)](https://crates.io/crates/bitcoin2050-private-line) [![docs.rs](https://img.shields.io/docsrs/bitcoin2050-private-line)](https://docs.rs/bitcoin2050-private-line) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/bitcoin-2050/private-line/blob/main/LICENSE)
+
 ![bitcoin2050-private-line opens an encrypted call between two programs: nobody else reads it, and each end knows who is at the other.](https://bitcoin2050.org/pictures/private-line/cover.svg)
 
 A call between two programs of yours, over any network: nobody else reads it, nobody changes it without being seen, and each end knows who is at the other. It is made to resist quantum computers. Both ends have this crate and the public key of each other: for a site that anybody visits, take HTTPS.
